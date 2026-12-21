@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For You 💖</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #2a0a18 0%, #12040a 55%, #070104 100%);
+      font-family: 'Montserrat', sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==================== LOCK SCREEN ==================== */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      background: radial-gradient(circle at center, rgba(66, 12, 34, 0.85) 0%, rgba(12, 3, 8, 0.98) 100%);
+      backdrop-filter: blur(18px);
+      transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 20px;
+    }
+
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.12);
+      pointer-events: none;
+    }
+
+    .lock-card {
+      background: rgba(255, 192, 203, 0.06);
+      border: 1px solid rgba(255, 133, 173, 0.22);
+      border-radius: 28px;
+      padding: 36px 28px 30px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 64, 129, 0.12) inset;
+      backdrop-filter: blur(20px);
+    }
+
+    .lock-heart {
+      font-size: 32px;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: heartbeat 1.6s infinite ease-in-out;
+      filter: drop-shadow(0 0 12px rgba(255, 77, 136, 0.7));
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.15); }
+      45% { transform: scale(1); }
+      65% { transform: scale(1.1); }
+    }
+
+    .lock-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.5px;
+      color: #ffe4ee;
+      margin-bottom: 6px;
+    }
+
+    .lock-subtitle {
+      font-size: 0.78rem;
+      color: rgba(255, 209, 224, 0.7);
+      margin-bottom: 24px;
+      letter-spacing: 0.4px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 133, 173, 0.55);
+      background: transparent;
+      transition: all 0.25s ease;
+    }
+
+    .pin-dot.filled {
+      background: #ff4d88;
+      border-color: #ff99bb;
+      box-shadow: 0 0 14px rgba(255, 77, 136, 0.9);
+      transform: scale(1.18);
+    }
+
+    .pin-dots.shake {
+      animation: shake 0.42s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      justify-items: center;
+    }
+
+    .key {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 182, 206, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff0f5;
+      font-size: 1.35rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .key:hover {
+      background: rgba(255, 77, 136, 0.22);
+      border-color: rgba(255, 133, 173, 0.5);
+    }
+
+    .key:active {
+      transform: scale(0.9);
+      background: rgba(255, 77, 136, 0.4);
+      box-shadow: 0 0 18px rgba(255, 77, 136, 0.5);
+    }
+
+    .key.action {
+      font-size: 1rem;
+      color: #ffb3cb;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .error-msg {
+      height: 18px;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: #ff7096;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .error-msg.show {
+      opacity: 1;
+    }
+
+    /* ==================== MAIN SCENE ==================== */
+    #main-scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 1.2s ease 0.3s;
+    }
+
+    #main-scene.visible {
+      opacity: 1;
+    }
+
+    #roseCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    #kissesCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .love-caption {
+      position: absolute;
+      bottom: 8vh;
+      width: 100%;
+      text-align: center;
+      z-index: 5;
+      padding: 0 20px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 1.5s ease 1.8s, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1) 1.8s;
+    }
+
+    .love-caption.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .love-caption h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.1rem, 6.2vw, 3.6rem);
+      font-weight: 400;
+      background: linear-gradient(90deg, #ff99bb 0%, #fff0f5 50%, #ff4d88 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(255, 64, 129, 0.6));
+      letter-spacing: 1px;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    .love-caption p {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 200, 220, 0.75);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN LOCK SCREEN -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-heart">💖</div>
+      <h2 class="lock-title">Our Special Date</h2>
+      <p class="lock-subtitle">Enter the date we first met (DDMM)</p>
+
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <div class="keypad">
+        <button class="key" data-num="1">1</button>
+        <button class="key" data-num="2">2</button>
+        <button class="key" data-num="3">3</button>
+        <button class="key" data-num="4">4</button>
+        <button class="key" data-num="5">5</button>
+        <button class="key" data-num="6">6</button>
+        <button class="key" data-num="7">7</button>
+        <button class="key" data-num="8">8</button>
+        <button class="key" data-num="9">9</button>
+        <button class="key action" id="clear-btn">Clear</button>
+        <button class="key" data-num="0">0</button>
+        <button class="key action" id="del-btn">⌫</button>
+      </div>
+
+      <div class="error-msg" id="error-msg">Wrong date, try again love 💔</div>
+    </div>
+  </div>
+
+  <!-- MAIN ANIMATION SCENE -->
+  <div id="main-scene">
+    <canvas id="roseCanvas"></canvas>
+    <canvas id="kissesCanvas"></canvas>
+    <div class="love-caption" id="love-caption">
+      <h1>Love you 1 lakh times to you</h1>
+      <p>Forever &amp; Always 💋</p>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // YAHAN APNI FIRST MEET DATE DALEIN (DDMM format mein)
+    // Example: 14 Feb = "1402"
+    // ========================================================
+    const CORRECT_PIN = "1402";
+
+    let enteredPin = "";
+    const dots = document.querySelectorAll(".pin-dot");
+    const dotsContainer = document.getElementById("pin-dots");
+    const errorMsg = document.getElementById("error-msg");
+    const lockScreen = document.getElementById("lock-screen");
+    const mainScene = document.getElementById("main-scene");
+    const loveCaption = document.getElementById("love-caption");
+
+    function updateDots() {
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("filled", i < enteredPin.length);
+      });
+    }
+
+    function handleDigit(num) {
+      if (enteredPin.length >= CORRECT_PIN.length) return;
+      errorMsg.classList.remove("show");
+      enteredPin += num;
+      updateDots();
+
+      if (enteredPin.length === CORRECT_PIN.length) {
+        if (enteredPin === CORRECT_PIN) {
+          setTimeout(unlockExperience, 260);
+        } else {
+          dotsContainer.classList.add("shake");
+          errorMsg.classList.add("show");
+          setTimeout(() => {
+            dotsContainer.classList.remove("shake");
+            enteredPin = "";
+            updateDots();
+          }, 500);
+        }
+      }
+    }
+
+    document.querySelectorAll(".key[data-num]").forEach(btn => {
+      btn.addEventListener("click", () => handleDigit(btn.dataset.num));
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      enteredPin = "";
+      errorMsg.classList.remove("show");
+      updateDots();
+    });
+
+    document.getElementById("del-btn").addEventListener("click", () => {
+      enteredPin = enteredPin.slice(0, -1);
+      errorMsg.classList.remove("show");
+      updateDots();
+    });
+
+    // Keyboard support for laptop/PC
+    window.addEventListener("keydown", (e) => {
+      if (lockScreen.classList.contains("unlocked")) return;
+      if (e.key >= "0" && e.key <= "9") handleDigit(e.key);
+      if (e.key === "Backspace") {
+        enteredPin = enteredPin.slice(0, -1);
+        updateDots();
+      }
+      if (e.key === "Escape") {
+        enteredPin = "";
+        updateDots();
+      }
+    });
+
+    // ========================================================
+    // UNLOCK & START ROSE + KISSES ANIMATION
+    // ========================================================
+    function unlockExperience() {
+      lockScreen.classList.add("unlocked");
+      mainScene.classList.add("visible");
+      loveCaption.classList.add("show");
+      startRoseAnimation();
+      startKissesRain();
+    }
+
+    function startRoseAnimation() {
+      const canvas = document.getElementById("roseCanvas");
+      const ctx = canvas.getContext("2d");
+      let width, height, cx, cy, scale;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        cx = width / 2;
+        cy = height * 0.41;
+        scale = Math.min(width, height) * 0.23;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      // Build premium pink rose points using layered rose curves & spirals
+      const particles = [];
+
+      function addWordParticle(tx, ty, color, fontSize, delay, isLeaf = false) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.max(width, height) * (0.55 + Math.random() * 0.35);
+        particles.push({
+          x: cx + Math.cos(angle) * dist,
+          y: cy + Math.sin(angle) * dist,
+          tx: tx,
+          ty: ty,
+          color: color,
+          fontSize: fontSize,
+          delay: delay,
+          progress: 0,
+          speed: 0.014 + Math.random() * 0.014,
+          phase: Math.random() * Math.PI * 2,
+          isLeaf: isLeaf
+        });
+      }
+
+      function generateRose() {
+        particles.length = 0;
+
+        // 1. Stem made of glowing "Love you" words
+        for (let i = 0; i < 16; i++) {
+          const t = i / 15;
+          const sx = cx + Math.sin(t * 2.2) * (scale * 0.14);
+          const sy = cy + scale * 0.65 + t * (scale * 1.15);
+          addWordParticle(sx, sy, i % 2 === 0 ? "#4ade80" : "#86efac", 9, i * 2, true);
+        }
+
+        // 2. Left & Right Leaves
+        for (let i = 0; i < 18; i++) {
+          const a = (i / 18) * Math.PI * 2;
+          const lx = cx - scale * 0.34 + Math.cos(a) * (scale * 0.26);
+          const ly = cy + scale * 1.15 + Math.sin(a) * (scale * 0.11) - Math.cos(a) * 14;
+          addWordParticle(lx, ly, "#52d681", 8, 18 + i, true);
+
+          const rx = cx + scale * 0.36 + Math.cos(a) * (scale * 0.25);
+          const ry = cy + scale * 1.0 + Math.sin(a) * (scale * 0.10) + Math.cos(a) * 12;
+          addWordParticle(rx, ry, "#6ee7b7", 8, 22 + i, true);
+        }
+
+        // 3. Outer lush pink rose petals (Rhodonea curve)
+        const layers = [
+          { count: 78, k: 5, rad: 1.08, colors: ["#ff3b7f", "#ff5c93", "#ff2a70"], size: 10.5 },
+          { count: 64, k: 4, rad: 0.80, colors: ["#ff6699", "#ff80ab", "#ff4d88"], size: 10 },
+          { count: 50, k: 3, rad: 0.56, colors: ["#ff85b3", "#ff9ec4", "#ff70a6"], size: 9.5 },
+          { count: 38, k: 5, rad: 0.35, colors: ["#ffb3d1", "#ffd6e7", "#ff99c2"], size: 9 },
+        ];
+
+        let globalDelay = 25;
+        layers.forEach((layer, lIndex) => {
+          for (let i = 0; i < layer.count; i++) {
+            const theta = (i / layer.count) * Math.PI * 2;
+            const r = (Math.abs(Math.cos(layer.k * theta / 2)) * 0.45 + 0.55) * layer.rad * scale;
+            const px = cx + Math.cos(theta) * r;
+            const py = cy + Math.sin(theta) * r * 0.92;
+            const col = layer.colors[i % layer.colors.length];
+            addWordParticle(px, py, col, layer.size, globalDelay + i * 0.65, false);
+          }
+          globalDelay += 16;
+        });
+
+        // 4. Inner tight spiral center of the rose
+        for (let i = 0; i < 24; i++) {
+          const theta = i * 0.58;
+          const r = (i / 24) * (scale * 0.22);
+          const px = cx + Math.cos(theta) * r;
+          const py = cy + Math.sin(theta) * r;
+          addWordParticle(px, py, "#ffe6f0", 8.5, globalDelay + i * 0.9, false);
+        }
+      }
+
+      generateRose();
+      let frame = 0;
+
+      function animate() {
+        frame++;
+        ctx.clearRect(0, 0, width, height);
+
+        // Soft glowing aura behind the rose
+        const pulse = 1 + Math.sin(frame * 0.025) * 0.06;
+        const grad = ctx.createRadialGradient(cx, cy, scale * 0.05, cx, cy, scale * 1.45 * pulse);
+        grad.addColorStop(0, "rgba(255, 77, 136, 0.30)");
+        grad.addColorStop(0.5, "rgba(255, 42, 112, 0.10)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, scale * 1.45 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (frame > p.delay) {
+            p.progress = Math.min(1, p.progress + p.speed);
+          }
+
+          // Smooth easeOutCubic interpolation
+          const ease = 1 - Math.pow(1 - p.progress, 3);
+          const driftX = Math.sin(frame * 0.02 + p.phase) * (p.progress === 1 ? 1.8 : 0);
+          const driftY = Math.cos(frame * 0.02 + p.phase) * (p.progress === 1 ? 1.8 : 0);
+
+          const curX = p.x + (p.tx - p.x) * ease + driftX;
+          const curY = p.y + (p.ty - p.y) * ease + driftY;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ease);
+          ctx.font = `600 ${p.fontSize}px 'Montserrat', sans-serif`;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.isLeaf ? "rgba(82, 214, 129, 0.65)" : "rgba(255, 64, 129, 0.85)";
+          ctx.shadowBlur = p.isLeaf ? 8 : 12;
+          ctx.fillText("love you", curX, curY);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // ========================================================
+    // KISSES KI RAIN
+    // ========================================================
+    function startKissesRain() {
+      const canvas = document.getElementById("kissesCanvas");
+      const ctx = canvas.getContext("2d");
+      let width, height;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const kisses = [];
+      const icons = ["💋", "💋", "💋", "💖", "💗"];
+      const total = 34;
+
+      for (let i = 0; i < total; i++) {
+        kisses.push({
+          x: Math.random() * width,
+          y: Math.random() * -height,
+          speed: 1.1 + Math.random() * 1.9,
+          size: 16 + Math.random() * 18,
+          drift: (Math.random() - 0.5) * 0.7,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.025,
+          opacity: 0.55 + Math.random() * 0.45,
+          icon: icons[Math.floor(Math.random() * icons.length)]
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        kisses.forEach(k => {
+          k.y += k.speed;
+          k.x += k.drift;
+          k.rot += k.rotSpeed;
+
+          if (k.y > height + 40) {
+            k.y = -35;
+            k.x = Math.random() * width;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = k.opacity;
+          ctx.translate(k.x, k.y);
+          ctx.rotate(k.rot);
+          ctx.font = `${k.size}px serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(k.icon, 0, 0);
+          ctx.restore();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+  </script>
+</body>
+</html>
