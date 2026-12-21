@@ -36,16 +36,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 20;
-      background: radial-gradient(circle at center, rgba(72, 14, 38, 0.9) 0%, rgba(12, 3, 8, 0.98) 100%);
+      z-index: 50;
+      pointer-events: auto;
+      background: radial-gradient(circle at center, rgba(72, 14, 38, 0.92) 0%, rgba(12, 3, 8, 0.98) 100%);
       backdrop-filter: blur(18px);
-      transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1), transform 1.1s cubic-bezier(0.4, 0, 0.2, 1);
       padding: 20px;
     }
 
     #lock-screen.unlocked {
       opacity: 0;
-      transform: scale(1.1);
+      transform: scale(1.08);
       pointer-events: none;
     }
 
@@ -146,7 +147,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
     }
 
     .key:hover {
@@ -156,12 +158,12 @@
 
     .key:active {
       transform: scale(0.9);
-      background: rgba(255, 77, 136, 0.4);
-      box-shadow: 0 0 18px rgba(255, 77, 136, 0.5);
+      background: rgba(255, 77, 136, 0.42);
+      box-shadow: 0 0 18px rgba(255, 77, 136, 0.55);
     }
 
     .key.action {
-      font-size: 1rem;
+      font-size: 0.95rem;
       color: #ffb3cb;
       background: transparent;
       border-color: transparent;
@@ -189,67 +191,94 @@
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transition: opacity 1.4s ease 0.25s;
+      pointer-events: none;
+      transition: opacity 1.5s ease 0.2s;
     }
 
     #main-scene.visible {
       opacity: 1;
+      pointer-events: auto;
+    }
+
+    .music-toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 153, 194, 0.35);
+      background: rgba(45, 10, 26, 0.55);
+      backdrop-filter: blur(10px);
+      color: #ffd6e7;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .music-toggle:active {
+      transform: scale(0.92);
     }
 
     .rose-aura {
       position: absolute;
-      width: min(82vw, 440px);
-      height: min(82vw, 440px);
+      width: min(85vw, 460px);
+      height: min(85vw, 460px);
       top: 41%;
       left: 50%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 105, 165, 0.34) 0%, rgba(255, 42, 128, 0.12) 52%, rgba(0, 0, 0, 0) 75%);
-      filter: blur(18px);
+      background: radial-gradient(circle, rgba(255, 105, 165, 0.36) 0%, rgba(255, 42, 128, 0.14) 52%, rgba(0, 0, 0, 0) 75%);
+      filter: blur(20px);
       z-index: 1;
       pointer-events: none;
-      animation: auraPulse 4.8s ease-in-out infinite;
+      animation: auraPulse 5.2s ease-in-out infinite;
     }
 
     @keyframes auraPulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.85; }
-      50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+      0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.8; }
+      50% { transform: translate(-50%, -50%) scale(1.07); opacity: 1; }
     }
 
     .rose-stage {
       position: relative;
       z-index: 2;
-      width: min(88vw, 430px);
-      max-height: 68vh;
-      margin-bottom: 58px;
+      width: min(88vw, 420px);
+      max-height: 67vh;
+      margin-bottom: 62px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .rose-art {
+    .rose-img {
       width: 100%;
       height: auto;
-      max-height: 68vh;
+      max-height: 67vh;
       object-fit: contain;
-      /* Converts reference red word-art rose into luminous pink with clean depth */
+      /* Softly transforms red word-art rose into luminous pink while keeping crisp shape */
       filter:
         hue-rotate(-14deg)
-        saturate(1.25)
-        brightness(1.14)
-        drop-shadow(0 0 22px rgba(255, 92, 158, 0.55))
-        drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65));
-      clip-path: inset(100% 0 0 0 round 12px);
+        saturate(1.28)
+        brightness(1.16)
+        contrast(1.04)
+        drop-shadow(0 0 24px rgba(255, 92, 158, 0.58))
+        drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
+      clip-path: inset(100% 0 0 0);
       opacity: 0;
       transform: scale(0.92);
       transition:
-        clip-path 8.5s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 2.2s ease,
-        transform 8.5s cubic-bezier(0.22, 1, 0.36, 1);
+        clip-path 9s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 2.6s ease,
+        transform 9s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #main-scene.visible .rose-art {
-      clip-path: inset(0% 0 0 0 round 12px);
+    #main-scene.visible .rose-img {
+      clip-path: inset(0% 0 0 0);
       opacity: 1;
       transform: scale(1);
     }
@@ -273,7 +302,7 @@
       pointer-events: none;
       opacity: 0;
       transform: translateY(22px);
-      transition: opacity 2s ease 4.8s, transform 2s cubic-bezier(0.22, 1, 0.36, 1) 4.8s;
+      transition: opacity 2.2s ease 4.5s, transform 2.2s cubic-bezier(0.22, 1, 0.36, 1) 4.5s;
     }
 
     .love-caption.show {
@@ -303,7 +332,7 @@
       font-size: 0.78rem;
       letter-spacing: 3px;
       text-transform: uppercase;
-      color: rgba(255, 205, 225, 0.8);
+      color: rgba(255, 205, 225, 0.82);
       margin-top: 6px;
     }
   </style>
@@ -315,7 +344,7 @@
     <div class="lock-card">
       <div class="lock-heart">💖</div>
       <h2 class="lock-title">Our Special Date</h2>
-      <p class="lock-subtitle">Enter our first meet PIN (0710)</p>
+      <p class="lock-subtitle">Enter the date we first met</p>
 
       <div class="pin-dots" id="pin-dots">
         <div class="pin-dot"></div>
@@ -325,18 +354,18 @@
       </div>
 
       <div class="keypad">
-        <button class="key" data-num="1">1</button>
-        <button class="key" data-num="2">2</button>
-        <button class="key" data-num="3">3</button>
-        <button class="key" data-num="4">4</button>
-        <button class="key" data-num="5">5</button>
-        <button class="key" data-num="6">6</button>
-        <button class="key" data-num="7">7</button>
-        <button class="key" data-num="8">8</button>
-        <button class="key" data-num="9">9</button>
-        <button class="key action" id="clear-btn">Clear</button>
-        <button class="key" data-num="0">0</button>
-        <button class="key action" id="del-btn">⌫</button>
+        <button class="key" type="button" data-num="1">1</button>
+        <button class="key" type="button" data-num="2">2</button>
+        <button class="key" type="button" data-num="3">3</button>
+        <button class="key" type="button" data-num="4">4</button>
+        <button class="key" type="button" data-num="5">5</button>
+        <button class="key" type="button" data-num="6">6</button>
+        <button class="key" type="button" data-num="7">7</button>
+        <button class="key" type="button" data-num="8">8</button>
+        <button class="key" type="button" data-num="9">9</button>
+        <button class="key action" type="button" id="clear-btn">Clear</button>
+        <button class="key" type="button" data-num="0">0</button>
+        <button class="key action" type="button" id="del-btn">⌫</button>
       </div>
 
       <div class="error-msg" id="error-msg">Wrong PIN, try again love 💔</div>
@@ -345,45 +374,16 @@
 
   <!-- MAIN ANIMATION SCENE -->
   <div id="main-scene">
+    <button class="music-toggle" type="button" id="music-toggle" title="Toggle Music">🔊</button>
     <div class="rose-aura"></div>
 
     <div class="rose-stage">
-      <!-- If you upload rose-love-you.png to GitHub, it loads automatically;
-           otherwise the high-detail pink "Love You" typography rose SVG renders cleanly -->
       <img
         id="roseImg"
-        class="rose-art"
+        class="rose-img"
         src="rose-love-you.png"
         alt="Pink Love You Rose"
-        style="display: none;"
       />
-
-      <svg id="roseSvg" class="rose-art" viewBox="0 0 800 980" xmlns="http://www.w3.org/2000/svg" aria-label="Pink Love You Rose">
-        <defs>
-          <linearGradient id="pinkPetalMain" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffc2dc" />
-            <stop offset="45%" stop-color="#ff69a8" />
-            <stop offset="100%" stop-color="#c91d64" />
-          </linearGradient>
-          <linearGradient id="pinkPetalDeep" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stop-color="#9e124c" />
-            <stop offset="60%" stop-color="#f25295" />
-            <stop offset="100%" stop-color="#ffd4e7" />
-          </linearGradient>
-          <linearGradient id="pinkStemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#b5195a" />
-            <stop offset="50%" stop-color="#ff85b8" />
-            <stop offset="100%" stop-color="#9e124c" />
-          </linearGradient>
-        </defs>
-
-        <!-- Stem & Sepals shaped from Love You words -->
-        <g id="rose-stem-group"></g>
-        <!-- Left & Right Leaves shaped from Love You words -->
-        <g id="rose-leaves-group"></g>
-        <!-- Layered Rose Petals & Center Spiral shaped from Love You words -->
-        <g id="rose-petals-group"></g>
-      </svg>
     </div>
 
     <canvas id="kissesCanvas"></canvas>
@@ -396,7 +396,6 @@
 
   <script>
     const CORRECT_PIN = "0710";
-    const ROSE_IMAGE_SRC = "rose-love-you.png";
 
     let enteredPin = "";
     const dots = document.querySelectorAll(".pin-dot");
@@ -405,7 +404,9 @@
     const lockScreen = document.getElementById("lock-screen");
     const mainScene = document.getElementById("main-scene");
     const loveCaption = document.getElementById("love-caption");
+    const musicToggle = document.getElementById("music-toggle");
 
+    // ==================== PIN LOGIC ====================
     function updateDots() {
       dots.forEach((dot, i) => {
         dot.classList.toggle("filled", i < enteredPin.length);
@@ -413,6 +414,7 @@
     }
 
     function handleDigit(num) {
+      if (lockScreen.classList.contains("unlocked")) return;
       if (enteredPin.length >= CORRECT_PIN.length) return;
       errorMsg.classList.remove("show");
       enteredPin += num;
@@ -462,117 +464,73 @@
       }
     });
 
-    // Build typography "Love You" word-art rose paths in SVG
-    function buildTypographyRose() {
-      const svgNS = "http://www.w3.org/2000/svg";
-      const stemGroup = document.getElementById("rose-stem-group");
-      const leavesGroup = document.getElementById("rose-leaves-group");
-      const petalsGroup = document.getElementById("rose-petals-group");
+    // ==================== SOFT ROMANTIC BACKGROUND MUSIC ====================
+    let audioCtx = null;
+    let musicTimer = null;
+    let isMuted = false;
 
-      function addText(parent, x, y, size, angle, fill, weight = 700) {
-        const t = document.createElementNS(svgNS, "text");
-        t.setAttribute("x", x.toFixed(1));
-        t.setAttribute("y", y.toFixed(1));
-        t.setAttribute("fill", fill);
-        t.setAttribute("font-family", "'Playfair Display', Georgia, serif");
-        t.setAttribute("font-style", "italic");
-        t.setAttribute("font-weight", weight);
-        t.setAttribute("font-size", size.toFixed(1));
-        t.setAttribute("text-anchor", "middle");
-        t.setAttribute("transform", `rotate(${angle.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})`);
-        t.textContent = "Love You";
-        parent.appendChild(t);
-      }
+    const melodyNotes = [
+      392.00, 493.88, 587.33, 659.25, 587.33, 493.88,
+      329.63, 493.88, 523.25, 587.33, 523.25, 440.00,
+      349.23, 440.00, 523.25, 659.25, 587.33, 523.25,
+      392.00, 493.88, 587.33, 493.88, 440.00, 392.00
+    ];
+    let noteIndex = 0;
 
-      // Stem + Sepals
-      for (let i = 0; i < 24; i++) {
-        const y = 515 + i * 19;
-        const x = 400 + Math.sin(i * 0.25) * 10;
-        addText(stemGroup, x, y, 18 - (i % 3) * 2, -82 + Math.cos(i * 0.25) * 14, i % 2 === 0 ? "#ff6ca8" : "#d62872", 700);
-      }
-      const sepals = [
-        { x: 315, y: 505, rot: -45 },
-        { x: 365, y: 522, rot: -15 },
-        { x: 435, y: 522, rot: 15 },
-        { x: 485, y: 505, rot: 45 },
-      ];
-      sepals.forEach(s => addText(stemGroup, s.x, s.y, 17, s.rot, "#b81d5e", 700));
+    function playSoftNote(freq) {
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
 
-      // Left & Right Leaves (curved word-art)
-      for (let row = 0; row < 7; row++) {
-        const t = row / 6;
-        const lx = 392 - t * 235;
-        const ly = 755 - t * 55 + Math.sin(t * Math.PI) * -45;
-        const count = Math.round(3 + Math.sin(t * Math.PI) * 5);
-        for (let k = 0; k < count; k++) {
-          const spread = (k - count / 2) * 16;
-          addText(leavesGroup, lx + spread * 0.35, ly + spread, 12 + (k % 2) * 8, -22 + spread * 0.6, k % 2 === 0 ? "#ff77b0" : "#c71c63", 700);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.7);
+    }
+
+    function startMusic() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
         }
-
-        const rx = 408 + t * 235;
-        const ry = 835 - t * 65 + Math.sin(t * Math.PI) * -42;
-        for (let k = 0; k < count; k++) {
-          const spread = (k - count / 2) * 16;
-          addText(leavesGroup, rx - spread * 0.35, ry + spread, 12 + (k % 2) * 8, 22 - spread * 0.6, k % 2 === 0 ? "#ff77b0" : "#c71c63", 700);
-        }
-      }
-
-      // Outer & Middle Rose Petals (dense curved "Love You" typography)
-      const petalBands = [
-        { cx: 400, cy: 330, rx: 285, ry: 195, start: -175, end: 5, rows: 7, cols: 16, baseSize: 16, palette: ["#c41b60", "#ff5c9e", "#ff9ec7", "#ffe0ed"] },
-        { cx: 400, cy: 265, rx: 235, ry: 160, start: -180, end: 0, rows: 6, cols: 14, baseSize: 15, palette: ["#b51658", "#ff69a8", "#ffaad0", "#fff0f6"] },
-        { cx: 400, cy: 205, rx: 165, ry: 118, start: -180, end: 0, rows: 5, cols: 11, baseSize: 14, palette: ["#d92670", "#ff7db4", "#ffc2dc", "#fff5f9"] },
-      ];
-
-      petalBands.forEach(band => {
-        for (let r = 0; r < band.rows; r++) {
-          const frac = r / Math.max(1, band.rows - 1);
-          const curRx = band.rx * (0.45 + frac * 0.55);
-          const curRy = band.ry * (0.45 + frac * 0.55);
-          for (let c = 0; c < band.cols; c++) {
-            const angDeg = band.start + (c / Math.max(1, band.cols - 1)) * (band.end - band.start);
-            const ang = (angDeg * Math.PI) / 180;
-            const px = band.cx + Math.cos(ang) * curRx;
-            const py = band.cy + Math.sin(ang) * curRy;
-            const color = band.palette[(r + c) % band.palette.length];
-            const size = band.baseSize + ((c * 7 + r * 3) % 16);
-            const tilt = angDeg * 0.35 + ((c % 3) - 1) * 8;
-            addText(petalsGroup, px, py, size, tilt, color, 800);
-          }
-        }
-      });
-
-      // Inner Rosebud Spiral Center
-      for (let i = 0; i < 34; i++) {
-        const t = i / 33;
-        const angle = t * Math.PI * 5.2;
-        const rad = 18 + t * 110;
-        const px = 400 + Math.cos(angle) * rad;
-        const py = 185 + Math.sin(angle) * rad * 0.72;
-        const size = 11 + (i % 4) * 5;
-        addText(petalsGroup, px, py, size, (angle * 180) / Math.PI + 90, i % 2 === 0 ? "#ffd4e7" : "#e32978", 800);
+        playSoftNote(melodyNotes[noteIndex++ % melodyNotes.length]);
+        musicTimer = setInterval(() => {
+          playSoftNote(melodyNotes[noteIndex++ % melodyNotes.length]);
+        }, 720);
+      } catch (err) {
+        console.log("Audio skipped:", err);
       }
     }
 
-    buildTypographyRose();
+    musicToggle.addEventListener("click", () => {
+      isMuted = !isMuted;
+      musicToggle.textContent = isMuted ? "🔇" : "🔊";
+      if (!isMuted && audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    });
 
-    // Check if user uploaded rose-love-you.png alongside index.html
-    const roseImg = document.getElementById("roseImg");
-    const roseSvg = document.getElementById("roseSvg");
-    const probe = new Image();
-    probe.onload = () => {
-      roseImg.style.display = "block";
-      roseSvg.style.display = "none";
-    };
-    probe.src = ROSE_IMAGE_SRC;
-
+    // ==================== UNLOCK SCENE ====================
     function unlockExperience() {
       lockScreen.classList.add("unlocked");
       mainScene.classList.add("visible");
       loveCaption.classList.add("show");
+      startMusic();
       startKissesRain();
     }
 
+    // ==================== KISSES KI RAIN ====================
     function startKissesRain() {
       const canvas = document.getElementById("kissesCanvas");
       const ctx = canvas.getContext("2d");
@@ -591,17 +549,17 @@
 
       const kisses = [];
       const icons = ["💋", "💋", "💋", "💖", "💗"];
-      const total = 26;
+      const total = 24;
 
       for (let i = 0; i < total; i++) {
         kisses.push({
           x: Math.random() * width,
           y: Math.random() * -height,
-          speed: 0.85 + Math.random() * 1.35,
-          size: 16 + Math.random() * 16,
-          drift: (Math.random() - 0.5) * 0.55,
+          speed: 0.75 + Math.random() * 1.15,
+          size: 16 + Math.random() * 15,
+          drift: (Math.random() - 0.5) * 0.5,
           rot: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.018,
+          rotSpeed: (Math.random() - 0.5) * 0.015,
           opacity: 0.45 + Math.random() * 0.4,
           icon: icons[Math.floor(Math.random() * icons.length)]
         });
