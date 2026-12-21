@@ -20,7 +20,7 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 40%, #2a0a18 0%, #12040a 55%, #070104 100%);
+      background: radial-gradient(circle at 50% 42%, #340e20 0%, #16050d 56%, #090105 100%);
       font-family: 'Montserrat', sans-serif;
       color: #fff;
       display: flex;
@@ -37,7 +37,7 @@
       align-items: center;
       justify-content: center;
       z-index: 20;
-      background: radial-gradient(circle at center, rgba(66, 12, 34, 0.85) 0%, rgba(12, 3, 8, 0.98) 100%);
+      background: radial-gradient(circle at center, rgba(72, 14, 38, 0.88) 0%, rgba(12, 3, 8, 0.98) 100%);
       backdrop-filter: blur(18px);
       transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 1s cubic-bezier(0.4, 0, 0.2, 1);
       padding: 20px;
@@ -45,19 +45,19 @@
 
     #lock-screen.unlocked {
       opacity: 0;
-      transform: scale(1.12);
+      transform: scale(1.1);
       pointer-events: none;
     }
 
     .lock-card {
       background: rgba(255, 192, 203, 0.06);
-      border: 1px solid rgba(255, 133, 173, 0.22);
+      border: 1px solid rgba(255, 133, 173, 0.24);
       border-radius: 28px;
       padding: 36px 28px 30px;
       width: 100%;
       max-width: 340px;
       text-align: center;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 64, 129, 0.12) inset;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 64, 129, 0.14) inset;
       backdrop-filter: blur(20px);
     }
 
@@ -86,7 +86,7 @@
 
     .lock-subtitle {
       font-size: 0.78rem;
-      color: rgba(255, 209, 224, 0.7);
+      color: rgba(255, 209, 224, 0.72);
       margin-bottom: 24px;
       letter-spacing: 0.4px;
     }
@@ -189,7 +189,7 @@
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transition: opacity 1.2s ease 0.3s;
+      transition: opacity 1.4s ease 0.3s;
     }
 
     #main-scene.visible {
@@ -215,7 +215,7 @@
 
     .love-caption {
       position: absolute;
-      bottom: 8vh;
+      bottom: 6.5vh;
       width: 100%;
       text-align: center;
       z-index: 5;
@@ -223,7 +223,7 @@
       pointer-events: none;
       opacity: 0;
       transform: translateY(25px);
-      transition: opacity 1.5s ease 1.8s, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1) 1.8s;
+      transition: opacity 2s ease 4.2s, transform 2s cubic-bezier(0.22, 1, 0.36, 1) 4.2s;
     }
 
     .love-caption.show {
@@ -239,8 +239,8 @@
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: shimmer 4s linear infinite;
-      filter: drop-shadow(0 0 18px rgba(255, 64, 129, 0.6));
+      animation: shimmer 5s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(255, 64, 129, 0.65));
       letter-spacing: 1px;
     }
 
@@ -253,7 +253,7 @@
       font-size: 0.78rem;
       letter-spacing: 3px;
       text-transform: uppercase;
-      color: rgba(255, 200, 220, 0.75);
+      color: rgba(255, 200, 220, 0.78);
       margin-top: 6px;
     }
   </style>
@@ -308,7 +308,7 @@
     // YAHAN APNI FIRST MEET DATE DALEIN (DDMM format mein)
     // Example: 14 Feb = "1402"
     // ========================================================
-    const CORRECT_PIN = "1402";
+    const CORRECT_PIN = "0710";
 
     let enteredPin = "";
     const dots = document.querySelectorAll(".pin-dot");
@@ -361,7 +361,6 @@
       updateDots();
     });
 
-    // Keyboard support for laptop/PC
     window.addEventListener("keydown", (e) => {
       if (lockScreen.classList.contains("unlocked")) return;
       if (e.key >= "0" && e.key <= "9") handleDigit(e.key);
@@ -375,9 +374,6 @@
       }
     });
 
-    // ========================================================
-    // UNLOCK & START ROSE + KISSES ANIMATION
-    // ========================================================
     function unlockExperience() {
       lockScreen.classList.add("unlocked");
       mainScene.classList.add("visible");
@@ -386,209 +382,264 @@
       startKissesRain();
     }
 
+    // ========================================================
+    // CLEAR PINK ROSE + SLOW SMOOTH "LOVE YOU" WORD REVEAL
+    // ========================================================
     function startRoseAnimation() {
       const canvas = document.getElementById("roseCanvas");
       const ctx = canvas.getContext("2d");
-      let width, height, cx, cy, scale;
+      let width, height, cx, cy, rScale, dpr;
+
+      // Offscreen canvas for crisp rose silhouette & "love you" text-mask layer
+      const maskCanvas = document.createElement("canvas");
+      const maskCtx = maskCanvas.getContext("2d");
 
       function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        maskCanvas.width = width * dpr;
+        maskCanvas.height = height * dpr;
+        maskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
         cx = width / 2;
-        cy = height * 0.41;
-        scale = Math.min(width, height) * 0.23;
+        cy = height * 0.40;
+        rScale = Math.min(width * 0.72, height * 0.34, 230);
       }
       resize();
       window.addEventListener("resize", resize);
 
-      // Build premium pink rose points using layered rose curves & spirals
-      const particles = [];
+      // Helper to draw a realistic layered pink rose with stem & leaves
+      function drawRealisticRose(targetCtx, revealProgress) {
+        targetCtx.save();
 
-      function addWordParticle(tx, ty, color, fontSize, delay, isLeaf = false) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = Math.max(width, height) * (0.55 + Math.random() * 0.35);
-        particles.push({
-          x: cx + Math.cos(angle) * dist,
-          y: cy + Math.sin(angle) * dist,
-          tx: tx,
-          ty: ty,
-          color: color,
-          fontSize: fontSize,
-          delay: delay,
-          progress: 0,
-          speed: 0.014 + Math.random() * 0.014,
-          phase: Math.random() * Math.PI * 2,
-          isLeaf: isLeaf
-        });
-      }
+        // 1. Curved Stem (draws slowly first)
+        const stemProg = clamp01((revealProgress - 0.0) / 0.25);
+        if (stemProg > 0) {
+          targetCtx.save();
+          targetCtx.strokeStyle = "#2d7a46";
+          targetCtx.lineWidth = rScale * 0.055;
+          targetCtx.lineCap = "round";
+          targetCtx.shadowColor = "rgba(74, 222, 128, 0.25)";
+          targetCtx.shadowBlur = 10;
 
-      function generateRose() {
-        particles.length = 0;
-
-        // 1. Stem made of glowing "Love you" words
-        for (let i = 0; i < 16; i++) {
-          const t = i / 15;
-          const sx = cx + Math.sin(t * 2.2) * (scale * 0.14);
-          const sy = cy + scale * 0.65 + t * (scale * 1.15);
-          addWordParticle(sx, sy, i % 2 === 0 ? "#4ade80" : "#86efac", 9, i * 2, true);
+          targetCtx.beginPath();
+          const startY = cy + rScale * 0.42;
+          const endY = cy + rScale * 1.48;
+          const curEndY = startY + (endY - startY) * stemProg;
+          targetCtx.moveTo(cx, startY);
+          targetCtx.bezierCurveTo(
+            cx - rScale * 0.08, cy + rScale * 0.85,
+            cx + rScale * 0.09, cy + rScale * 1.15,
+            cx + rScale * 0.02 * stemProg, curEndY
+          );
+          targetCtx.stroke();
+          targetCtx.restore();
         }
 
-        // 2. Left & Right Leaves
-        for (let i = 0; i < 18; i++) {
-          const a = (i / 18) * Math.PI * 2;
-          const lx = cx - scale * 0.34 + Math.cos(a) * (scale * 0.26);
-          const ly = cy + scale * 1.15 + Math.sin(a) * (scale * 0.11) - Math.cos(a) * 14;
-          addWordParticle(lx, ly, "#52d681", 8, 18 + i, true);
-
-          const rx = cx + scale * 0.36 + Math.cos(a) * (scale * 0.25);
-          const ry = cy + scale * 1.0 + Math.sin(a) * (scale * 0.10) + Math.cos(a) * 12;
-          addWordParticle(rx, ry, "#6ee7b7", 8, 22 + i, true);
+        // 2. Natural Leaves (left & right)
+        const leafProg = clamp01((revealProgress - 0.14) / 0.24);
+        if (leafProg > 0) {
+          drawLeaf(targetCtx, cx - rScale * 0.03, cy + rScale * 0.92, -0.58, rScale * 0.56 * leafProg, leafProg);
+          drawLeaf(targetCtx, cx + rScale * 0.02, cy + rScale * 1.08, 0.52, rScale * 0.52 * leafProg, leafProg);
         }
 
-        // 3. Outer lush pink rose petals (Rhodonea curve)
-        const layers = [
-          { count: 78, k: 5, rad: 1.08, colors: ["#ff3b7f", "#ff5c93", "#ff2a70"], size: 10.5 },
-          { count: 64, k: 4, rad: 0.80, colors: ["#ff6699", "#ff80ab", "#ff4d88"], size: 10 },
-          { count: 50, k: 3, rad: 0.56, colors: ["#ff85b3", "#ff9ec4", "#ff70a6"], size: 9.5 },
-          { count: 38, k: 5, rad: 0.35, colors: ["#ffb3d1", "#ffd6e7", "#ff99c2"], size: 9 },
-        ];
+        // 3. Outer Rose Petals (soft pink gradient + realistic crease shading)
+        const outerProg = clamp01((revealProgress - 0.22) / 0.30);
+        if (outerProg > 0) {
+          const outerAngles = [-2.55, -1.85, -1.15, -0.45, 0.25, 0.95, 1.65, 2.35];
+          outerAngles.forEach((ang, idx) => {
+            const p = clamp01((outerProg - idx * 0.04) / 0.72);
+            if (p <= 0) return;
+            drawPetal(
+              targetCtx,
+              cx + Math.cos(ang) * rScale * 0.24,
+              cy + Math.sin(ang) * rScale * 0.18 + rScale * 0.05,
+              ang + Math.PI / 2,
+              rScale * 0.54 * p,
+              rScale * 0.44 * p,
+              "#e85d8a",
+              "#ffb8d2",
+              p
+            );
+          });
+        }
 
-        let globalDelay = 25;
-        layers.forEach((layer, lIndex) => {
-          for (let i = 0; i < layer.count; i++) {
-            const theta = (i / layer.count) * Math.PI * 2;
-            const r = (Math.abs(Math.cos(layer.k * theta / 2)) * 0.45 + 0.55) * layer.rad * scale;
-            const px = cx + Math.cos(theta) * r;
-            const py = cy + Math.sin(theta) * r * 0.92;
-            const col = layer.colors[i % layer.colors.length];
-            addWordParticle(px, py, col, layer.size, globalDelay + i * 0.65, false);
+        // 4. Middle Rose Petals
+        const midProg = clamp01((revealProgress - 0.42) / 0.28);
+        if (midProg > 0) {
+          const midAngles = [-2.1, -1.2, -0.3, 0.6, 1.5, 2.4];
+          midAngles.forEach((ang, idx) => {
+            const p = clamp01((midProg - idx * 0.05) / 0.75);
+            if (p <= 0) return;
+            drawPetal(
+              targetCtx,
+              cx + Math.cos(ang) * rScale * 0.16,
+              cy + Math.sin(ang) * rScale * 0.13,
+              ang + Math.PI / 2,
+              rScale * 0.43 * p,
+              rScale * 0.35 * p,
+              "#f276a1",
+              "#ffd1e3",
+              p
+            );
+          });
+        }
+
+        // 5. Inner Swirl & Rosebud Center
+        const coreProg = clamp01((revealProgress - 0.62) / 0.38);
+        if (coreProg > 0) {
+          const coreGrad = targetCtx.createRadialGradient(
+            cx - rScale * 0.04, cy - rScale * 0.05, rScale * 0.02,
+            cx, cy, rScale * 0.34 * coreProg
+          );
+          coreGrad.addColorStop(0, "#fff0f6");
+          coreGrad.addColorStop(0.45, "#ff8fb5");
+          coreGrad.addColorStop(1, "#d94678");
+
+          targetCtx.save();
+          targetCtx.globalAlpha = coreProg;
+          targetCtx.fillStyle = coreGrad;
+          targetCtx.beginPath();
+          targetCtx.arc(cx, cy, rScale * 0.30 * coreProg, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          // Spiral lines inside the center
+          targetCtx.strokeStyle = "rgba(155, 32, 78, 0.48)";
+          targetCtx.lineWidth = Math.max(1.5, rScale * 0.015);
+          targetCtx.beginPath();
+          for (let t = 0; t <= Math.PI * 4.2 * coreProg; t += 0.12) {
+            const rad = t * rScale * 0.022;
+            const sx = cx + Math.cos(t) * rad;
+            const sy = cy + Math.sin(t) * rad * 0.85;
+            if (t === 0) targetCtx.moveTo(sx, sy);
+            else targetCtx.lineTo(sx, sy);
           }
-          globalDelay += 16;
-        });
-
-        // 4. Inner tight spiral center of the rose
-        for (let i = 0; i < 24; i++) {
-          const theta = i * 0.58;
-          const r = (i / 24) * (scale * 0.22);
-          const px = cx + Math.cos(theta) * r;
-          const py = cy + Math.sin(theta) * r;
-          addWordParticle(px, py, "#ffe6f0", 8.5, globalDelay + i * 0.9, false);
-        }
-      }
-
-      generateRose();
-      let frame = 0;
-
-      function animate() {
-        frame++;
-        ctx.clearRect(0, 0, width, height);
-
-        // Soft glowing aura behind the rose
-        const pulse = 1 + Math.sin(frame * 0.025) * 0.06;
-        const grad = ctx.createRadialGradient(cx, cy, scale * 0.05, cx, cy, scale * 1.45 * pulse);
-        grad.addColorStop(0, "rgba(255, 77, 136, 0.30)");
-        grad.addColorStop(0.5, "rgba(255, 42, 112, 0.10)");
-        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, scale * 1.45 * pulse, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          if (frame > p.delay) {
-            p.progress = Math.min(1, p.progress + p.speed);
-          }
-
-          // Smooth easeOutCubic interpolation
-          const ease = 1 - Math.pow(1 - p.progress, 3);
-          const driftX = Math.sin(frame * 0.02 + p.phase) * (p.progress === 1 ? 1.8 : 0);
-          const driftY = Math.cos(frame * 0.02 + p.phase) * (p.progress === 1 ? 1.8 : 0);
-
-          const curX = p.x + (p.tx - p.x) * ease + driftX;
-          const curY = p.y + (p.ty - p.y) * ease + driftY;
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, ease);
-          ctx.font = `600 ${p.fontSize}px 'Montserrat', sans-serif`;
-          ctx.fillStyle = p.color;
-          ctx.shadowColor = p.isLeaf ? "rgba(82, 214, 129, 0.65)" : "rgba(255, 64, 129, 0.85)";
-          ctx.shadowBlur = p.isLeaf ? 8 : 12;
-          ctx.fillText("love you", curX, curY);
-          ctx.restore();
+          targetCtx.stroke();
+          targetCtx.restore();
         }
 
-        requestAnimationFrame(animate);
+        targetCtx.restore();
       }
 
-      animate();
-    }
+      function drawPetal(tCtx, x, y, rot, len, widthP, darkCol, lightCol, alpha) {
+        tCtx.save();
+        tCtx.globalAlpha = alpha;
+        tCtx.translate(x, y);
+        tCtx.rotate(rot);
 
-    // ========================================================
-    // KISSES KI RAIN
-    // ========================================================
-    function startKissesRain() {
-      const canvas = document.getElementById("kissesCanvas");
-      const ctx = canvas.getContext("2d");
-      let width, height;
+        const grad = tCtx.createLinearGradient(0, -len * 0.5, 0, len * 0.65);
+        grad.addColorStop(0, lightCol);
+        grad.addColorStop(0.55, darkCol);
+        grad.addColorStop(1, "#a62657");
 
-      function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize);
+        tCtx.fillStyle = grad;
+        tCtx.beginPath();
+        tCtx.moveTo(0, -len * 0.55);
+        tCtx.bezierCurveTo(widthP * 0.9, -len * 0.45, widthP, len * 0.35, 0, len * 0.65);
+        tCtx.bezierCurveTo(-widthP, len * 0.35, -widthP * 0.9, -len * 0.45, 0, -len * 0.55);
+        tCtx.closePath();
+        tCtx.fill();
 
-      const kisses = [];
-      const icons = ["💋", "💋", "💋", "💖", "💗"];
-      const total = 34;
-
-      for (let i = 0; i < total; i++) {
-        kisses.push({
-          x: Math.random() * width,
-          y: Math.random() * -height,
-          speed: 1.1 + Math.random() * 1.9,
-          size: 16 + Math.random() * 18,
-          drift: (Math.random() - 0.5) * 0.7,
-          rot: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.025,
-          opacity: 0.55 + Math.random() * 0.45,
-          icon: icons[Math.floor(Math.random() * icons.length)]
-        });
+        // Subtle rim highlight
+        tCtx.strokeStyle = "rgba(255, 235, 243, 0.45)";
+        tCtx.lineWidth = 1.2;
+        tCtx.stroke();
+        tCtx.restore();
       }
 
-      function draw() {
-        ctx.clearRect(0, 0, width, height);
+      function drawLeaf(tCtx, x, y, rot, len, alpha) {
+        tCtx.save();
+        tCtx.globalAlpha = alpha;
+        tCtx.translate(x, y);
+        tCtx.rotate(rot);
 
-        kisses.forEach(k => {
-          k.y += k.speed;
-          k.x += k.drift;
-          k.rot += k.rotSpeed;
+        const grad = tCtx.createLinearGradient(0, 0, len, 0);
+        grad.addColorStop(0, "#1f5c34");
+        grad.addColorStop(0.6, "#368a52");
+        grad.addColorStop(1, "#68c486");
 
-          if (k.y > height + 40) {
-            k.y = -35;
-            k.x = Math.random() * width;
+        tCtx.fillStyle = grad;
+        tCtx.beginPath();
+        tCtx.moveTo(0, 0);
+        tCtx.quadraticCurveTo(len * 0.5, -len * 0.34, len, 0);
+        tCtx.quadraticCurveTo(len * 0.5, len * 0.34, 0, 0);
+        tCtx.closePath();
+        tCtx.fill();
+
+        // Center vein
+        tCtx.strokeStyle = "rgba(190, 247, 208, 0.45)";
+        tCtx.lineWidth = 1.2;
+        tCtx.beginPath();
+        tCtx.moveTo(0, 0);
+        tCtx.lineTo(len * 0.88, 0);
+        tCtx.stroke();
+        tCtx.restore();
+      }
+
+      // Draw crisp "love you" word weave clipped onto the rose shape
+      function drawLoveYouOverlay(tCtx, revealProgress, time) {
+        maskCtx.clearRect(0, 0, width, height);
+        drawRealisticRose(maskCtx, revealProgress);
+
+        tCtx.save();
+        tCtx.font = "600 10.5px 'Montserrat', sans-serif";
+        tCtx.textAlign = "left";
+        tCtx.textBaseline = "middle";
+
+        const stepX = 56;
+        const stepY = 17;
+        const startX = cx - rScale * 1.15;
+        const endX = cx + rScale * 1.15;
+        const startY = cy - rScale * 0.95;
+        const endY = cy + rScale * 1.55;
+
+        // Build a temporary weave canvas then mask it to the rose
+        const wordCanvas = document.createElement("canvas");
+        wordCanvas.width = width * dpr;
+        wordCanvas.height = height * dpr;
+        const wCtx = wordCanvas.getContext("2d");
+        wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wCtx.font = "600 10px 'Montserrat', sans-serif";
+
+        let row = 0;
+        for (let y = startY; y < endY; y += stepY) {
+          const offset = (row % 2) * (stepX * 0.5);
+          for (let x = startX + offset; x < endX; x += stepX) {
+            const shimmer = 0.22 + 0.14 * Math.sin(time * 0.0025 + x * 0.04 + y * 0.04);
+            wCtx.fillStyle = `rgba(255, 240, 246, ${shimmer * revealProgress})`;
+            wCtx.fillText("love you", x, y);
           }
+          row++;
+        }
 
-          ctx.save();
-          ctx.globalAlpha = k.opacity;
-          ctx.translate(k.x, k.y);
-          ctx.rotate(k.rot);
-          ctx.font = `${k.size}px serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(k.icon, 0, 0);
-          ctx.restore();
-        });
+        // Composite words only where the rose exists
+        maskCtx.globalCompositeOperation = "source-in";
+        maskCtx.drawImage(wordCanvas, 0, 0, width, height);
+        maskCtx.globalCompositeOperation = "source-over";
 
-        requestAnimationFrame(draw);
+        tCtx.globalAlpha = 0.55;
+        tCtx.drawImage(maskCanvas, 0, 0, width, height);
+        tCtx.restore();
       }
 
-      draw();
-    }
-  </script>
-</body>
-</html>
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      let startTime = null;
+      const DURATION = 8500; // Slow, smooth ~8.5s formation
+
+      function animate(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const rawProgress = clamp01(elapsed / DURATION);
+        // Smooth ease-in-out
+        const progress = rawProgress < 0.5
+          ? 4 * rawProgress * rawProgress * rawProgress
+          : 1 - Math.pow(-2 * rawProgress + 2,
